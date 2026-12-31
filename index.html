@@ -2721,9 +2721,31 @@
     function assignDay(exId, dayNum) {
       const ex = state.exercises.find(e => e.id === exId);
       if (!ex) return;
+      const prevDayNum = ex.dayNum;
       ex.dayNum = dayNum;
+      if (state.drafts && typeof state.drafts === 'object') {
+        Object.keys(state.drafts).forEach(k => {
+          if (!k.startsWith('day_') || !Array.isArray(state.drafts[k])) return;
+          if (k === getDraftKey(dayNum)) return;
+          state.drafts[k] = state.drafts[k].filter(id => id !== exId);
+        });
+        if (dayNum !== 0) {
+          const newKey = getDraftKey(dayNum);
+          if (Array.isArray(state.drafts[newKey]) && !state.drafts[newKey].includes(exId)) {
+            state.drafts[newKey].push(exId);
+          }
+        }
+        // If user also had draft inputs under the old day, clean them up cleanly when moving off it
+        if (prevDayNum !== dayNum && state.drafts.sets) {
+          const prefix = `${prevDayNum}_${exId}_`;
+          Object.keys(state.drafts.sets).forEach(k => {
+            if (k.startsWith(prefix)) delete state.drafts.sets[k];
+          });
+        }
+      }
       saveState();
       renderConfig();
+      if (currentTab === 'log') renderLog();
     }
 
     function changeSets(exId, delta) {
@@ -2782,6 +2804,11 @@
         if (e.dayNum !== 0 && mapOldToNew[e.dayNum]) e.dayNum = mapOldToNew[e.dayNum];
       });
       state.splitDays = remaining;
+      if (state.drafts && typeof state.drafts === 'object') {
+        Object.keys(state.drafts).forEach(k => {
+          if (k.startsWith('day_')) delete state.drafts[k];
+        });
+      }
       state.activeDayNum = state.splitDays[0].num;
       configFilter = 'all';
       saveState();
