@@ -742,6 +742,7 @@
   </div>
 
   <script>
+    const APP_VERSION = '1.0.1';
     const STORAGE_KEY = 'rjc_lift_local_v2';
     const SEED_VERSION = '2026-12-27-merged-v2';
     const PALETTE = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
@@ -2674,7 +2675,7 @@
       `).join('') + `<button class="add-day-chip" onclick="addDay()">+ Add Day</button>`;
 
       document.getElementById('backup-meta').textContent =
-        `${state.history.length} history rows · Last backup: ${state.lastBackup ? formatDateShort(state.lastBackup) : 'Never'}`;
+        `${state.history.length} history rows · Last backup: ${state.lastBackup ? formatDateShort(state.lastBackup) : 'Never'} · v${APP_VERSION}`;
 
       const q = (document.getElementById('config-search').value || '').trim().toLowerCase();
       const counts = { all: state.exercises.length, 0: state.exercises.filter(e => e.dayNum === 0).length };
